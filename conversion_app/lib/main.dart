@@ -7,13 +7,16 @@ void main() {
 }
 
 /// Root widget of the application.
+/// 
+/// Uses [MaterialApp] as the top-level widget and sets
+/// [ConversionPage] as the home screen.
 class ConversionApp extends StatelessWidget {
   const ConversionApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Metric & Imperial Converter',
+      title: 'Conversion App',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
@@ -32,7 +35,7 @@ enum ConversionType {
   kilogramsToPounds,
 }
 
-/// Main screen that displays the conversion UI.
+/// Main screen widget that displays the conversion UI.
 class ConversionPage extends StatefulWidget {
   const ConversionPage({super.key});
 
@@ -40,19 +43,29 @@ class ConversionPage extends StatefulWidget {
   State<ConversionPage> createState() => _ConversionPageState();
 }
 
+/// State class that holds the user input, selected conversion type,
+/// and calculated result.
 class _ConversionPageState extends State<ConversionPage> {
+  /// Controller for the numeric input TextField.
   final TextEditingController _inputController = TextEditingController();
 
+  /// Currently selected conversion type (default: miles → kilometers).
   ConversionType _selectedConversion = ConversionType.milesToKilometers;
+
+  /// Holds the formatted result text shown to the user.
   String _resultText = '';
-  String _selectedSystem = 'Imperial to Metric'; // Just a label for the user.
+
+  /// Label used to show the direction of measurement (for clarity only).
+  String _selectedSystem = 'Imperial to Metric';
 
   @override
   void dispose() {
+    // Always dispose controllers to avoid memory leaks.
     _inputController.dispose();
     super.dispose();
   }
 
+  /// Returns a user-friendly label for each [ConversionType] value.
   String _conversionLabel(ConversionType type) {
     switch (type) {
       case ConversionType.milesToKilometers:
@@ -66,14 +79,18 @@ class _ConversionPageState extends State<ConversionPage> {
     }
   }
 
+  /// Validates the input, performs the selected conversion,
+  /// and updates [_resultText].
   void _convert() {
     final String rawInput = _inputController.text.trim();
 
+    // Basic validation: empty input.
     if (rawInput.isEmpty) {
       _showError('Please enter a value to convert.');
       return;
     }
 
+    // Try to parse the input as a double.
     final double? value = double.tryParse(rawInput);
     if (value == null) {
       _showError('Please enter a valid numeric value.');
@@ -82,6 +99,7 @@ class _ConversionPageState extends State<ConversionPage> {
 
     double result;
 
+    // Call the appropriate conversion function.
     switch (_selectedConversion) {
       case ConversionType.milesToKilometers:
         result = milesToKilometers(value);
@@ -97,11 +115,13 @@ class _ConversionPageState extends State<ConversionPage> {
         break;
     }
 
+    // Update the UI with the formatted result.
     setState(() {
       _resultText = result.toStringAsFixed(3);
     });
   }
 
+  /// Displays an error message at the bottom of the screen.
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message)),
@@ -112,7 +132,7 @@ class _ConversionPageState extends State<ConversionPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('TEST APP 123'),
+        title: const Text('Conversion App'),
         centerTitle: true,
       ),
       body: SingleChildScrollView(
@@ -130,6 +150,7 @@ class _ConversionPageState extends State<ConversionPage> {
             ),
             const SizedBox(height: 16),
 
+            /// Dropdown: direction of measurement system.
             const Text(
               'Select measurement direction:',
               style: TextStyle(fontWeight: FontWeight.w600),
@@ -151,6 +172,8 @@ class _ConversionPageState extends State<ConversionPage> {
                 if (newValue == null) return;
                 setState(() {
                   _selectedSystem = newValue;
+
+                  // Adjust a default conversion when the direction changes.
                   if (_selectedSystem == 'Imperial to Metric') {
                     _selectedConversion = ConversionType.milesToKilometers;
                   } else {
@@ -164,12 +187,12 @@ class _ConversionPageState extends State<ConversionPage> {
             ),
             const SizedBox(height: 16),
 
+            /// Dropdown: exact conversion type.
             const Text(
               'Select conversion type:',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-
             DropdownButtonFormField<ConversionType>(
               value: _selectedConversion,
               items: ConversionType.values.map((ConversionType type) {
@@ -190,12 +213,12 @@ class _ConversionPageState extends State<ConversionPage> {
             ),
             const SizedBox(height: 16),
 
+            /// Numeric input.
             const Text(
               'Enter value to convert:',
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
-
             TextField(
               controller: _inputController,
               keyboardType:
@@ -207,6 +230,7 @@ class _ConversionPageState extends State<ConversionPage> {
             ),
             const SizedBox(height: 20),
 
+            /// Convert button.
             SizedBox(
               height: 48,
               child: ElevatedButton(
@@ -219,12 +243,12 @@ class _ConversionPageState extends State<ConversionPage> {
             ),
             const SizedBox(height: 24),
 
+            /// Result display.
             const Text(
               'Result:',
               style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
             ),
             const SizedBox(height: 8),
-
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
